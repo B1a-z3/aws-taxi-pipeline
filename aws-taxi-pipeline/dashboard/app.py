@@ -13,9 +13,23 @@ STAGING = "s3://nihal-taxi-pipeline/athena-results/dashboard/"
 st.set_page_config(page_title="NYC Taxi Dashboard", layout="wide")
 
 
+def aws_keys() -> dict:
+    """Use keys from Streamlit secrets when deployed; fall back to `aws configure` locally."""
+    try:
+        sec = st.secrets.get("aws", st.secrets)
+        if "AWS_ACCESS_KEY_ID" in sec:
+            return {
+                "aws_access_key_id": sec["AWS_ACCESS_KEY_ID"],
+                "aws_secret_access_key": sec["AWS_SECRET_ACCESS_KEY"],
+            }
+    except Exception:
+        pass
+    return {}
+
+
 @st.cache_resource
 def conn():
-    return connect(s3_staging_dir=STAGING, region_name=REGION, schema_name="taxi")
+    return connect(s3_staging_dir=STAGING, region_name=REGION, schema_name="taxi", **aws_keys())
 
 
 @st.cache_data(ttl=3600)  # cache 1 hour so page reloads don't re-run (and re-bill) queries
