@@ -13,7 +13,8 @@ flowchart LR
     C --> G[Glue Data Catalog<br/>taxi.yellow]
     G --> A[Athena SQL]
     A -->|CTAS / INSERT| CU[(S3 curated/<br/>taxi.trips_clean)]
-    CU --> D[Streamlit dashboard]
+    CU -->|summary tables| AG[(S3 curated/agg_*)]
+    AG --> D[Streamlit dashboard]
 ```
 
 | Layer | Service | What it does |
@@ -23,7 +24,8 @@ flowchart LR
 | Storage | Amazon S3 | `raw/` (source files), `curated/` (clean Parquet, partitioned by month) |
 | Catalog | AWS Glue Crawler + Data Catalog | Infers schema and partitions so files can be queried as tables |
 | Transform & query | Amazon Athena | SQL cleaning (CTAS) and analysis, billed per data scanned |
-| Visualize | Streamlit | Dashboard that queries Athena |
+| Serve | Athena summary tables | `agg_cube`, `agg_routes`, `agg_duration`: precomputed monthly so page views scan ~0 MB |
+| Visualize | Streamlit + Plotly | Interactive dashboard with maps, filters, forecast and pipeline health |
 
 ## Results (sample)
 
@@ -33,14 +35,26 @@ flowchart LR
 | 2025-02 | 3,426,277 |
 | 2026-10 | 4,197,414 |
 
-<!-- Add a dashboard screenshot here: ![Dashboard](docs/dashboard.png) -->
+## Dashboard
+
+![Dashboard](docs/dashboard.png)
+
+- **Map & routes:** NYC taxi-zone choropleth (trips, fare, tip %, trip time) and the busiest pickup → drop-off routes
+- **Filters:** borough, weekday/weekend, hour range and distance; every chart and KPI updates together
+- **Month-over-month KPIs:** trips, revenue, fare, trip time, distance, tip %
+- **Zone explorer:** click a zone on the map to see its hourly pattern vs the city and its top destinations
+- **Airports:** JFK, LaGuardia and Newark pickups, drop-offs, fares and where riders come from
+- **Money & weather:** tips by hour, distance vs fare, and daily trips joined with Open-Meteo rainfall
+- **Forecast & anomalies:** flags unusual days vs the same weekday and projects next week with a seasonal baseline
+- **Compare months:** any two months side by side on per-day numbers (fair for 28- vs 31-day months), by hour, weekday and zone
+- **Pipeline health:** which months landed in S3, made it to the clean and summary tables, and when the next run is
 
 ## Repo layout
 
 ```
 lambda/      Ingest function + least-privilege IAM policy
 sql/         Table creation, monthly load, analysis queries
-dashboard/   Streamlit app + read-only IAM policy
+dashboard/   Streamlit app, taxi-zone GeoJSON, read-only IAM policy
 docs/        Screenshots
 ```
 
@@ -51,6 +65,7 @@ docs/        Screenshots
 - **Athena SQL instead of Glue Spark jobs.** Cheaper and simpler at this data size.
 - **Least-privilege IAM.** The Lambda can only write to `raw/*`; the dashboard can only read.
 - **Lifecycle rule.** Athena query results expire after 7 days.
+- **Precomputed summary tables.** The dashboard loads one small cube per month and filters it in pandas, instead of running a query per chart.
 
 ## Lessons learned
 
@@ -69,5 +84,8 @@ docs/        Screenshots
 ## Roadmap
 
 - [ ] Step Functions: Lambda → MSCK REPAIR → clear partition → INSERT, fully automated
-- [ ] Join TLC zone lookup for zone names
 - [ ] Infrastructure as code (Terraform or AWS CDK)
+
+## Credits
+
+Trip data and taxi-zone boundaries: [NYC Taxi & Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). Weather: [Open-Meteo](https://open-meteo.com/).

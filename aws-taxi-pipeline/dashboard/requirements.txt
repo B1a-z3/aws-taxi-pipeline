@@ -1,3 +1,6 @@
-streamlit>=1.38
+streamlit>=1.50
 pyathena[pandas]>=3.8
 pandas>=2.0
+plotly>=6.0
+boto3
+requests
