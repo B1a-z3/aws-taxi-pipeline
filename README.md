@@ -39,11 +39,18 @@ flowchart LR
 
 **March 2025 → March 2026:** trips −4.2%, average fare +11% ($27.17 → $30.22), average distance −9%. Fewer, shorter, pricier rides.
 
-![Athena: rows per month](docs/athena-rows-per-month.png)
+### Athena queries
+
+| | |
+| --- | --- |
+| ![Rows per month](docs/Athena%20rows%20per%20month.png) | ![March 2025 vs 2026](docs/mar%202025%20vs%202026.png) |
+| ![Busiest hours](docs/Busiest-hr.png) | ![Top routes](docs/top-routes.png) |
+
+![Partition pruning](docs/Partition-pruning.png)
 
 ## Dashboard
 
-![Dashboard](docs/dashboard.png)
+![Dashboard](docs/Dashboard.png)
 
 - **Map & routes:** NYC taxi-zone choropleth (trips, fare, tip %, trip time) and the busiest pickup → drop-off routes
 - **Filters:** borough, weekday/weekend, hour range and distance; every chart and KPI updates together
@@ -57,8 +64,8 @@ flowchart LR
 
 | | |
 | --- | --- |
-| ![Compare months](docs/compare.png) | ![Demand heatmap](docs/heatmap.png) |
-| ![Forecast](docs/forecast.png) | ![Pipeline health](docs/health.png) |
+| ![Compare months](docs/Compare%20months.png) | ![Demand heatmap](docs/Demand%20heatmap.png) |
+| ![Forecast](docs/Forecast.png) | ![Pipeline health](docs/Pipeline%20health.png) |
 
 ## Repo layout
 
