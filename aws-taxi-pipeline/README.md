@@ -33,11 +33,17 @@ flowchart LR
 | --- | --- |
 | 2025-01 | 3,325,525 |
 | 2025-02 | 3,426,277 |
+| 2025-03 | 3,977,523 |
+| 2026-03 | 3,811,602 |
 | 2026-10 | 4,197,414 |
+
+**March 2025 → March 2026:** trips −4.2%, average fare +11% ($27.17 → $30.22), average distance −9%. Fewer, shorter, pricier rides.
+
+![Athena: rows per month](aws-taxi-pipeline/docs/athena-rows-per-month.png)
 
 ## Dashboard
 
-![Dashboard](docs/dashboard.png)
+![Dashboard](aws-taxi-pipeline/docs/dashboard.png)
 
 - **Map & routes:** NYC taxi-zone choropleth (trips, fare, tip %, trip time) and the busiest pickup → drop-off routes
 - **Filters:** borough, weekday/weekend, hour range and distance; every chart and KPI updates together
@@ -48,6 +54,11 @@ flowchart LR
 - **Forecast & anomalies:** flags unusual days vs the same weekday and projects next week with a seasonal baseline
 - **Compare months:** any two months side by side on per-day numbers (fair for 28- vs 31-day months), by hour, weekday and zone
 - **Pipeline health:** which months landed in S3, made it to the clean and summary tables, and when the next run is
+
+| | |
+| --- | --- |
+| ![Compare months](aws-taxi-pipeline/docs/compare.png) | ![Demand heatmap](aws-taxi-pipeline/docs/heatmap.png) |
+| ![Forecast](aws-taxi-pipeline/docs/forecast.png) | ![Pipeline health](aws-taxi-pipeline/docs/health.png) |
 
 ## Repo layout
 
